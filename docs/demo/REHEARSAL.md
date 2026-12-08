@@ -39,3 +39,13 @@ A menu-bar extra's panel hangs directly under the macOS menu bar, and the menu b
 ```bash
 ffmpeg -f concat -safe 0 -i frames/list.txt -vf "fps=25,scale=1200:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=192:stats_mode=diff[p];[b][p]paletteuse=dither=sierra2_4a:diff_mode=rectangle" -loop 0 dropline-demo.gif
 ```
+
+## Pipeline drawing (`sorting-line.js`)
+
+A Hairline figure, built with the `hairline-create` skill. It is a self-contained page: `hairline-sorting-line.html`.
+
+- **What it is:** a conveyor belt. Photo tiles go from an inbox tray, under a sensor gate (the monitor), past a kiosk whose dial counts conversions (the coordinator, linked by a dashed guide to a ledger, the dedupe index), and through a press that flattens each thick HEIC tile into a thin JPEG. They end on the outbox pile.
+- **What the pointer does:** hovering a station slows the belt to a fifth of its speed, gives that station the bright edge, and names it in the read-out. At rest, the press is the bright mark. The slider sets the belt speed.
+- **Tour:** gate, kiosk, ledger, press, outbox, then off the figure.
+- **Look check:** `look.mjs` passes the frame, read-out and console checks. It warns that hovering changes only about 27% of the ink at 240 px. That's expected, because the answer slows the belt and moves the highlight rather than moving parts.
+- **Rebuild:** run `node <hairline-create>/build.mjs sorting-line.js`. Then run `node record-pipeline.mjs "file://$PWD/hairline-sorting-line.html?theme=light" ./frames 13` and assemble the frames with ffmpeg, cropping to the plate. The GIF is the first 12.1 s, one lap.

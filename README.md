@@ -18,20 +18,25 @@ The demo above shows the whole loop:
 4. **It converts the photo on your Mac.** The image is decoded with ImageIO and written as a JPEG at the quality you choose (92% by default), and its orientation is kept. The original HEIC is left where it was.
 5. **It records what it did.** The panel switches from *Converting* back to *Watching*, shows the file as **Latest Export**, and adds one to the processed count.
 
-```text
- Source folder ──► FolderMonitor ──► ConversionCoordinator ──► HEICConverter ──► Output folder
- (e.g. Downloads)  (file-system      (debounced scan, stable-    (ImageIO → JPEG,   IMG_4821.jpg
-                    events)           file check, dedupe)         orientation kept)
-                                            │
-                                            └──► ProcessedIndexStore (never converts the same file twice)
-```
+<p align="center">
+  <img src="docs/dropline-pipeline.gif" alt="An isometric line drawing of a conveyor belt. Photo tiles leave an inbox tray, pass under a sensor gate and by a kiosk whose dial counts conversions, with a ledger across the belt, then go through a press that flattens each thick HEIC tile into a thin JPEG and land on an outbox pile. The label in the corner names each stage in turn: monitor, scan, index, convert, output." width="720">
+</p>
+
+<p align="center"><sub>The pipeline as a sorting line. The label in the top-right corner names the station the pointer is on. (<a href="docs/dropline-pipeline.mp4">MP4 version</a>)</sub></p>
+
+| In the drawing | Label | Piece | File | Role |
+|---|---|---|---|---|
+| Inbox tray | `source` | Source folder | (chosen in settings) | Where HEIC photos land, usually `Downloads`. |
+| Sensor gate | `monitor · fs` | Folder watcher | [`Sources/FolderMonitor.swift`](Sources/FolderMonitor.swift) | A `DispatchSource` on the source folder that fires on every change. |
+| Kiosk with a dial | `scan · stable` | Coordinator | [`Sources/ConversionCoordinator.swift`](Sources/ConversionCoordinator.swift) | Debounces events (about 600 ms), scans the folder, skips files that are still being written or already processed, and reports `watching`, `converting`, `converted` and `failed` to the UI. |
+| Ledger across the belt | `index · dedupe` | Dedupe index | [`Sources/ProcessedIndexStore.swift`](Sources/ProcessedIndexStore.swift) | Remembers each file by a hashed path, its size and its modification date, so relaunching the app or a repeated folder event never creates a duplicate. |
+| Press (thick tile in, thin tile out) | `convert · jpeg` | Converter | [`Sources/HEICConversionSupport.swift`](Sources/HEICConversionSupport.swift) | Rejects symlinks and non-regular files, picks a free output name (`IMG_4821.jpg`, then `IMG_4821-converted-1.jpg`, and so on), and writes the JPEG. |
+| Outbox pile | `output · jpg` | Output folder | (chosen in settings) | Where the finished JPEGs are saved. |
+
+Two more pieces don't appear in the drawing:
 
 | Piece | File | Role |
 |---|---|---|
-| Folder watcher | [`Sources/FolderMonitor.swift`](Sources/FolderMonitor.swift) | A `DispatchSource` on the source folder that fires on every change. |
-| Coordinator | [`Sources/ConversionCoordinator.swift`](Sources/ConversionCoordinator.swift) | Debounces events (about 600 ms), scans the folder, skips files that are still being written or already processed, and reports `watching`, `converting`, `converted` and `failed` to the UI. |
-| Converter | [`Sources/HEICConversionSupport.swift`](Sources/HEICConversionSupport.swift) | Rejects symlinks and non-regular files, picks a free output name (`IMG_4821.jpg`, then `IMG_4821-converted-1.jpg`, and so on), and writes the JPEG. |
-| Dedupe index | [`Sources/ProcessedIndexStore.swift`](Sources/ProcessedIndexStore.swift) | Remembers each file by a hashed path, its size and its modification date, so relaunching the app or a repeated folder event never creates a duplicate. |
 | Folder access | [`Sources/BookmarkStore.swift`](Sources/BookmarkStore.swift) | Saves security-scoped bookmarks so the folders stay accessible across launches in sandboxed release builds. |
 | Menu-bar UI | [`Sources/MenuBarContentView.swift`](Sources/MenuBarContentView.swift) | The panel in the demo: status, processed count, source and output folders, and the latest export. |
 
@@ -101,4 +106,4 @@ build/release/Dropline-beta.zip
 - The app watches a folder instead of subscribing to a private AirDrop-only event.
 - The current release flow is ready for direct-download beta sharing.
 - Notarization can be added later once an Apple Developer account is available.
-- The demo at the top is an illustration built with the Stageshow kit, not a screen recording. Its source is in [`docs/demo/`](docs/demo/); see [`docs/demo/REHEARSAL.md`](docs/demo/REHEARSAL.md) to rebuild the GIF.
+- Both animations are illustrations, not screen recordings. The demo at the top is built with the Stageshow kit; [`docs/demo/REHEARSAL.md`](docs/demo/REHEARSAL.md) explains how to rebuild it. The pipeline drawing is a Hairline figure, [`docs/demo/sorting-line.js`](docs/demo/sorting-line.js). Open [`docs/demo/hairline-sorting-line.html`](docs/demo/hairline-sorting-line.html) in a browser to hover it yourself, or press play to watch the tour.
