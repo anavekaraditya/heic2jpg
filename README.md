@@ -2,6 +2,39 @@
 
 Dropline is a native macOS menu-bar app that watches a folder for new `.heic` or `.heif` images, converts them to JPEG, and saves the finished files into an output folder you choose.
 
+<p align="center">
+  <img src="docs/dropline-demo.gif" alt="A photo arrives over AirDrop in Downloads; Dropline's menu-bar panel switches to Converting, the JPEG appears as Latest Export and the processed count goes from 41 to 42." width="860">
+</p>
+
+<p align="center"><sub>AirDrop a photo, and the JPEG is waiting in your output folder. (<a href="docs/dropline-demo.mp4">MP4 version</a>)</sub></p>
+
+## How it works
+
+The demo above shows the whole loop:
+
+1. **You pick two folders.** The *source* is where HEIC photos land (usually `Downloads`, where AirDrop saves them). The *output* is where JPEGs go. Dropline only accesses these two folders.
+2. **A photo arrives.** Dropline watches the source folder, so any new file there triggers a scan. You don't need to open the app.
+3. **It waits for the file to finish copying.** Each candidate is checked twice, and it is only converted once its size and modification date stop changing, so a half-written AirDrop transfer is never converted.
+4. **It converts the photo on your Mac.** The image is decoded with ImageIO and written as a JPEG at the quality you choose (92% by default), and its orientation is kept. The original HEIC is left where it was.
+5. **It records what it did.** The panel switches from *Converting* back to *Watching*, shows the file as **Latest Export**, and adds one to the processed count.
+
+```text
+ Source folder ──► FolderMonitor ──► ConversionCoordinator ──► HEICConverter ──► Output folder
+ (e.g. Downloads)  (file-system      (debounced scan, stable-    (ImageIO → JPEG,   IMG_4821.jpg
+                    events)           file check, dedupe)         orientation kept)
+                                            │
+                                            └──► ProcessedIndexStore (never converts the same file twice)
+```
+
+| Piece | File | Role |
+|---|---|---|
+| Folder watcher | [`Sources/FolderMonitor.swift`](Sources/FolderMonitor.swift) | A `DispatchSource` on the source folder that fires on every change. |
+| Coordinator | [`Sources/ConversionCoordinator.swift`](Sources/ConversionCoordinator.swift) | Debounces events (about 600 ms), scans the folder, skips files that are still being written or already processed, and reports `watching`, `converting`, `converted` and `failed` to the UI. |
+| Converter | [`Sources/HEICConversionSupport.swift`](Sources/HEICConversionSupport.swift) | Rejects symlinks and non-regular files, picks a free output name (`IMG_4821.jpg`, then `IMG_4821-converted-1.jpg`, and so on), and writes the JPEG. |
+| Dedupe index | [`Sources/ProcessedIndexStore.swift`](Sources/ProcessedIndexStore.swift) | Remembers each file by a hashed path, its size and its modification date, so relaunching the app or a repeated folder event never creates a duplicate. |
+| Folder access | [`Sources/BookmarkStore.swift`](Sources/BookmarkStore.swift) | Saves security-scoped bookmarks so the folders stay accessible across launches in sandboxed release builds. |
+| Menu-bar UI | [`Sources/MenuBarContentView.swift`](Sources/MenuBarContentView.swift) | The panel in the demo: status, processed count, source and output folders, and the latest export. |
+
 ## Privacy
 
 - All processing happens locally on the Mac.
@@ -18,7 +51,7 @@ Dropline is a native macOS menu-bar app that watches a folder for new `.heic` or
 
 ## Run locally
 
-1. Open [HeicAirDropConverter.xcodeproj](/Users/adityaanavekar/Downloads/heic2jpg/HeicAirDropConverter.xcodeproj) in Xcode.
+1. Open `HeicAirDropConverter.xcodeproj` in Xcode.
 2. Select the `HeicAirDropConverter` scheme and `My Mac`.
 3. Press Run.
 4. Choose a source folder and output folder from the menu bar app.
@@ -27,7 +60,7 @@ Dropline is a native macOS menu-bar app that watches a folder for new `.heic` or
 
 ### Xcode flow
 
-1. Open [HeicAirDropConverter.xcodeproj](/Users/adityaanavekar/Downloads/heic2jpg/HeicAirDropConverter.xcodeproj).
+1. Open `HeicAirDropConverter.xcodeproj`.
 2. Select `Any Mac` or `My Mac`.
 3. Choose `Product > Build` for a quick release validation.
 4. Choose `Product > Archive`.
@@ -68,3 +101,4 @@ build/release/Dropline-beta.zip
 - The app watches a folder instead of subscribing to a private AirDrop-only event.
 - The current release flow is ready for direct-download beta sharing.
 - Notarization can be added later once an Apple Developer account is available.
+- The demo at the top is an illustration built with the Stageshow kit, not a screen recording. Its source is in [`docs/demo/`](docs/demo/); see [`docs/demo/REHEARSAL.md`](docs/demo/REHEARSAL.md) to rebuild the GIF.

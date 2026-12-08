@@ -1,0 +1,519 @@
+/* Dropline over Finder, list view. Corner bleed: the window sits one gutter in from the
+   top and left and runs off the right and bottom. */
+
+.dl .ss-stage {
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--ss-well);
+}
+
+.dl-window {
+  position: absolute;
+  background: var(--ss-surface);
+  box-shadow: var(--ss-shadow-hero);
+}
+
+/* ---- Toolbar ---- */
+
+.dlf-lead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dlf-nav {
+  display: flex;
+  gap: 2px;
+  color: var(--ss-icon);
+}
+
+.dlf-nav-off {
+  color: var(--ss-icon-faint);
+}
+
+.dlf-heading {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ss-text-strong);
+}
+
+.dlf-tools {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: var(--ss-icon);
+}
+
+.dlf-views {
+  display: flex;
+  gap: 2px;
+}
+
+.dlf-view {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 22px;
+  border-radius: 6px;
+}
+
+.dlf-view[data-on] {
+  background: var(--ss-ink-2);
+  color: var(--ss-text-strong);
+}
+
+/* ---- Sidebar ---- */
+
+.dlf-side {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 6px 10px 0;
+}
+
+.dlf-side__label {
+  margin: 10px 8px 8px;
+}
+
+.dlf-side__label:first-child {
+  margin-top: 4px;
+}
+
+.dlf-side__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  color: var(--ss-text-strong);
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.dlf-side__icon {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  color: var(--ss-icon);
+  transition: color 0.12s ease;
+}
+
+.dlf-side__item[data-current] {
+  background: var(--ss-ink-3);
+}
+
+/* Lit while a drag is over it */
+.dlf-side__item[data-over] {
+  background: var(--ss-accent);
+  color: #fff;
+}
+
+.dlf-side__item[data-over] .dlf-side__icon {
+  color: #fff;
+}
+
+/* ---- List ---- */
+
+.dlf-body {
+  overflow: hidden;
+}
+
+.dlf-list {
+  padding-top: 2px;
+  font-size: 12.5px;
+}
+
+.dlf-head,
+.dlf-row {
+  display: grid;
+  grid-template-columns: var(--cols);
+  align-items: center;
+  margin: 0 8px;
+}
+
+.dlf-head {
+  height: 28px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ss-text);
+}
+
+.dlf-head > span,
+.dlf-row > * {
+  padding-left: 10px;
+}
+
+.dlf-head > span + span {
+  border-left: 1px solid var(--ss-line);
+  line-height: 14px;
+}
+
+.dlf-row > .ss-bar {
+  margin-left: 10px;
+  padding: 0;
+}
+
+.dlf-rows {
+  position: relative;
+}
+
+.dlf-stripes {
+  position: absolute;
+  inset: 0 8px auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.dlf-stripes > span {
+  height: 24px;
+  border-radius: 5px;
+}
+
+.dlf-stripes > span:nth-child(even) {
+  background: #f6f6f7;
+}
+
+.dlf-row {
+  position: relative;
+  height: 24px;
+  border-radius: 5px;
+  color: var(--ss-text-strong);
+}
+
+.dlf-row[data-sel] {
+  background: var(--ss-accent);
+  color: #fff;
+}
+
+.dlf-row[data-sel] .ss-bar {
+  background: rgba(255, 255, 255, 0.45) !important;
+}
+
+.dlf-name {
+  min-width: 0;
+}
+
+.dlf-name__drag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  vertical-align: middle;
+}
+
+.dlf-name__text {
+  white-space: nowrap;
+}
+
+.dlf-blank {
+  height: 64px;
+}
+
+/* ---- File icons ---- */
+
+.dlf-folder {
+  flex-shrink: 0;
+  color: #4fa6ea;
+  fill: #8ccaf6;
+}
+
+.dlf-doc {
+  flex-shrink: 0;
+  color: #a9a9ae;
+  fill: #fff;
+}
+
+.dlf-thumb {
+  display: block;
+  flex-shrink: 0;
+  width: 16px;
+  height: 12px;
+  border-radius: 2px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px #fff, 0 0 0 1.5px rgba(0, 0, 0, 0.14);
+}
+
+.dlf-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+
+/* ---- Desktop and menu bar ---- */
+
+.dl .ss-stage {
+  background: linear-gradient(165deg, #c6dbf3 0%, #dbe8f6 45%, #eef3f9 100%);
+}
+
+.dl-desk {
+  position: absolute;
+  left: 690px;
+  top: 440px;
+  width: 150px;
+  height: 30px;
+}
+
+.dl-menubar {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 26px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  background: rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(20px);
+}
+
+.dl-menubar__side {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.dl-mb-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 20px;
+  border-radius: 5px;
+  transition: background-color 0.12s ease;
+}
+
+.dl-mb-icon[data-on] {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.dl-mb-icon img {
+  width: 16px;
+  height: 16px;
+  filter: brightness(0) opacity(0.85);
+}
+
+.dl-clock {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ss-text-strong);
+}
+
+/* A fresh arrival: a soft accent wash that fades */
+.dlf-row.dl-new[data-fresh] {
+  animation: dl-fresh 3.2s ease both;
+}
+
+@keyframes dl-fresh {
+  0%, 45% { background: color-mix(in srgb, var(--ss-accent) 13%, transparent); }
+  100% { background: transparent; }
+}
+
+.dlf-row .ss-text {
+  margin-left: 10px;
+  padding: 0;
+  color: var(--ss-text);
+}
+
+/* ---- The Dropline panel, hung from its menu-bar icon ---- */
+
+.dl-panel {
+  position: absolute;
+  left: 510px;
+  top: 32px;
+  width: 300px;
+  z-index: 10;
+  padding: 10px;
+  border-radius: 22px;
+  --ss-popover-bg: rgba(244, 246, 250, 0.86);
+  --ss-popover-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.16), 0 24px 48px -14px rgba(20, 40, 80, 0.36), 0 8px 18px -8px rgba(0, 0, 0, 0.18);
+  backdrop-filter: blur(24px) saturate(1.4);
+}
+
+.dl-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dl-card {
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.08);
+}
+
+.dl-hero {
+  padding: 14px;
+  border-radius: 16px;
+}
+
+.dl-hero__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dl-hero__titles {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dl-title {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--ss-text-strong);
+}
+
+.dl-status {
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ss-accent);
+  transition: color 0.2s ease;
+}
+
+.dl-status[data-busy] {
+  color: #e07800;
+}
+
+.dl-badge {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.dl-badge img {
+  width: 16px;
+  height: 16px;
+  /* tinted to the accent; the busy state swaps to orange */
+  filter: brightness(0) saturate(100%) invert(27%) sepia(96%) saturate(2400%) hue-rotate(203deg) brightness(95%);
+  transition: filter 0.2s ease;
+}
+
+.dl-badge[data-busy] img {
+  filter: brightness(0) saturate(100%) invert(52%) sepia(93%) saturate(2200%) hue-rotate(10deg) brightness(98%);
+}
+
+.dl-msg {
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ss-text);
+}
+
+.dl-stat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  font-size: 11.5px;
+  line-height: 1.3;
+  color: var(--ss-text);
+}
+
+.dl-stat__count {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.dl-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.dl-row__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  color: var(--ss-icon);
+}
+
+.dl-row__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dl-caption {
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--ss-text);
+}
+
+.dl-name {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ss-text-strong);
+  white-space: nowrap;
+}
+
+.dl-path {
+  margin-top: 5px;
+}
+
+.dl-change {
+  flex: none;
+  align-self: center;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--ss-text-strong);
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.dl-thumb {
+  position: relative;
+  flex: none;
+  align-self: center;
+  width: 40px;
+  height: 30px;
+  border-radius: 5px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px #fff, 0 0 0 1.5px rgba(0, 0, 0, 0.14);
+}
+
+.dl-thumb img {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.dl-thumb img[data-show] {
+  opacity: 1;
+}
+
+.dl-fly {
+  z-index: 30;
+}
+
+.dl-fly img {
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px #fff, 0 4px 10px -3px rgba(0, 0, 0, 0.3);
+}
+
+.dl-fly--landed {
+  animation: dl-fly-out 0.18s ease forwards;
+}
+
+@keyframes dl-fly-out {
+  to { opacity: 0; }
+}
